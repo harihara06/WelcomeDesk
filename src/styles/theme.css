@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@theme {
+  /* Primary colors */
+  /* --color-primary-theme: #171a4d; Blue Color */
+  --color-primary-theme: #1e899f;
+  --color-blue-theme: #171a4d;
+
+  /* Secondary Text Colors */
+  --color-secondary-text: #6a7282;
+  /* Secondary / Neutral Colors */
+  --color-secondary-theme: #009688; /* Grey Color */
+  --color-background: #ffffff; /* White Color */
+  --color-surface: #f9fafb; /* Light Grey Color */
+  --color-danger-theme-dark: #924a4a; /* Dark Red Color */
+  --color-danger-theme-light: #f1e8e8; /* Light Red Color */
+  /* Background Colors */
+  --color-gray-bg-primary: #f8f9fa;
+  --color-gray-bg-secondary: #d8dade;
+  --color-gray-bg-tertiary: #f3f4f6;
+  /* Button Colors */
+  --color-primary-button: #051531;
+  /* --color-secondary-button: #009688; */
+
+  /* Gray Scale Text Colors */
+  --color-gray-300: #c6ccd4;
+  --color-gray-400: #888c93;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+
+  /* Status Colors */
+  --color-success: #22c55e; /* green-500 */
+  --color-warning: #f59e0b; /* yellow-500 */
+  --color-error: #ef4444; /* red-500 */
+  --color-info: #3b82f6;
+
+  /* Mandatory Color */
+  --color-mandatory: #9f6060;
+
+  /* Padding Default */
+  --default: 1rem;
+
+  /* Typography */
+}
+.p-default {
+  @apply p-4;
+}
+
+.primary-button.ant-btn-primary:disabled,
+.primary-button.ant-btn-primary[disabled] {
+  background-color: #9ca3af !important; /* gray tone */
+  border-color: #9ca3af !important;
+  color: #ffffff !important;
+  opacity: 1 !important; /* remove the faded look */
+  cursor: not-allowed !important;
+}
+
+.my-thick-input-wrapper {
+  position: relative;
+  display: block;
+}
+
+.my-thick-input-wrapper .ant-input {
+  position: relative;
+  z-index: 2;
+  border-width: 2px !important;
+  border-color: transparent !important;
+  background-clip: padding-box;
+  height: 32px;
+  padding: 4px 12px;
+}
+
+/* Animated border - runs only once */
+.my-thick-input-wrapper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #ff0080, #ff8c00, #40c9ff, #ff0080);
+  background-size: 300% 100%;
+
+  /* ⭐ Run animation ONCE for 3 sec, and freeze at the end */
+  animation: flowingBorder 3s linear forwards;
+
+  pointer-events: none;
+
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+@keyframes flowingBorder {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 300% 50%;
+  }
+}
