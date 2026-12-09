@@ -1078,3 +1078,7 @@ export const priorityColorMap = {
 export const isTodayOrFuture = date => {
   return !dayjs(date).isBefore(dayjs(), "day");
 };
+
+export const handleRedirect = url => {
+  window.open(url, "_blank");
+};

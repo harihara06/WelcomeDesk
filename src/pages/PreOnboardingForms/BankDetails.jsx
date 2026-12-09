@@ -1,104 +1,259 @@
-import React from "react";
-import { useForm } from "react-hook-form";
-import BankIcon from "../../assets/images/BankDetails.svg";
+import React, { useEffect, useState } from "react";
+import { useFormContext } from "react-hook-form";
 import AntdInput from "../../components/Forms/AntdInput";
-import { ChevronRight, ChevronLeft } from "lucide-react";
+import AntdSelect from "../../components/Forms/AntdSelect";
+import ValidatedInput from "../../components/Forms/ValidatedInput";
+import { lookupIfsc, verifyBankAccount } from "../../utility/lookups";
+import { Check } from "lucide-react";
+import { StepCard, StepFooter, fieldCls } from "./StepLayout";
+
+const digitsOnly = v => v.replace(/\D/g, "");
+const upperAlnum = v => v.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/;
 
 const BankDetails = ({ setCurrentStep, steps }) => {
-  const { control, handleSubmit } = useForm();
-  const onSubmit = () => {};
+  const { control, handleSubmit, getValues, setValue, watch, trigger } =
+    useFormContext();
+  const ifsc = watch("ifscCode");
+  const account = watch("accountNumber");
+  const confirm = watch("confirmAccountNumber");
+  const fullName = watch("fullName");
+  const [ifscInfo, setIfscInfo] = useState(null); // { bank, branch, city }
+  const holder = watch("accountHolderName");
+  const bankVerified = watch("bankVerified");
+  const [verifying, setVerifying] = useState(false);
+  const [nameAtBank, setNameAtBank] = useState("");
+
+  // A valid IFSC fills the bank name; if the lookup fails it stays editable
+  useEffect(() => {
+    if (!IFSC_RE.test(ifsc || "")) return setIfscInfo(null);
+    let cancelled = false;
+    lookupIfsc(ifsc).then(info => {
+      if (cancelled) return;
+      setIfscInfo(info);
+      if (info?.bank) setValue("bankName", info.bank, { shouldValidate: true });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ifsc, setValue]);
+
+  // Salary account must be in the candidate's own name: start from their name
+  useEffect(() => {
+    if (fullName && !getValues("accountHolderName")) {
+      setValue("accountHolderName", fullName);
+    }
+  }, [fullName, getValues, setValue]);
+
+  // Once IFSC + matching account numbers are in, verify the account automatically
+  const readyToVerify =
+    IFSC_RE.test(ifsc || "") &&
+    /^\d{9,18}$/.test(account || "") &&
+    account === confirm &&
+    !!holder;
+  useEffect(() => {
+    if (!readyToVerify || bankVerified) return;
+    let cancelled = false;
+    setVerifying(true);
+    verifyBankAccount({ accountHolderName: holder }).then(res => {
+      if (cancelled) return;
+      setVerifying(false);
+      if (res) {
+        setNameAtBank(res.nameAtBank);
+        setValue("bankVerified", true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [readyToVerify, holder, bankVerified, setValue]);
+
+  const changeAccount = () => {
+    setValue("accountNumber", "");
+    setValue("confirmAccountNumber", "");
+    setValue("bankVerified", false);
+    setNameAtBank("");
+  };
+
+  const handleNext = async () => {
+    const names = [
+      "bankName",
+      "accountHolderName",
+      "accountNumber",
+      "confirmAccountNumber",
+      "ifscCode",
+    ];
+    if (await trigger(names, { shouldFocus: true })) {
+      setCurrentStep(prev => Math.min(prev + 1, steps.length - 1));
+    }
+  };
+
+  const match = !!confirm && confirm === account;
+
   return (
-    <div className="w-[70%] m-auto bg-white rounded-2xl border  border-gray-200  p-7  mt-63!">
-      <div className="flex ">
-        <img src={BankIcon} className="w-[2.6rem]" />
-        <div className="ml-3">
-          <div className="font-semibold text-[18px]">Bank Details</div>
-          <div className="text-gray-400 font-extralight">
-            Provide your bank account details for salary payment
+    <StepCard
+      title="Bank details"
+      subtitle="Your salary is paid into this account. It must be in your own name."
+    >
+      <form onSubmit={handleSubmit(() => {})}>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4">
+          <div>
+            <label className="text-[13px] font-medium">IFSC code <span className="text-[#FB2C36]">*</span></label>
+            <ValidatedInput
+              name="ifscCode"
+              control={control}
+              placeholder="Ex: IOBA0001375"
+              maxLength={11}
+              transform={upperAlnum}
+              rules={{
+                required: "IFSC code is required",
+                pattern: {
+                  value: IFSC_RE,
+                  message: "IFSC format: 4 letters, 0, then 6 letters/digits",
+                },
+              }}
+              inputClassName={fieldCls}
+            />
+            {ifscInfo && (
+              <p className="text-[12px] text-[#5b6470] mt-1">
+                {ifscInfo.bank} · {ifscInfo.branch}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className="text-[13px] font-medium">Bank name <span className="text-[#FB2C36]">*</span></label>
+            <AntdInput
+              name="bankName"
+              maxLength={60}
+              control={control}
+              placeholder="Ex: Indian Overseas Bank"
+              rules={{ required: "Bank name is required" }}
+              disabled={!!ifscInfo?.bank}
+              inputClassName={
+                fieldCls + (ifscInfo?.bank ? " bg-[#F3F4F6]!" : "")
+              }
+            />
+            {ifscInfo?.bank && (
+              <p className="text-[12px] text-[#5b6470] mt-1">Filled from IFSC</p>
+            )}
+          </div>
+
+          <div>
+            <label className="text-[13px] font-medium">Account type</label>
+            <AntdSelect
+              name="accountType"
+              control={control}
+              placeholder="Select Account Type"
+              options={[
+                { label: "Savings", value: "savings" },
+                { label: "Current", value: "current" },
+                { label: "Salary", value: "salary" },
+              ]}
+              selectClassName="mt-1.5! h-[46px]!"
+            />
+          </div>
+
+          <div>
+            <label className="text-[13px] font-medium">Account number <span className="text-[#FB2C36]">*</span></label>
+            <ValidatedInput
+              name="accountNumber"
+              control={control}
+              placeholder="Ex: 137501000015637"
+              maxLength={18}
+              transform={digitsOnly}
+              rules={{
+                required: "Account number is required",
+                pattern: {
+                  value: /^\d{9,18}$/,
+                  message: "Account number must be 9 to 18 digits",
+                },
+              }}
+              inputClassName={fieldCls}
+            />
+          </div>
+
+          <div>
+            <label className="text-[13px] font-medium">
+              Confirm account number <span className="text-[#FB2C36]">*</span>
+            </label>
+            <ValidatedInput
+              name="confirmAccountNumber"
+              control={control}
+              placeholder="Ex: 137501000015637"
+              maxLength={18}
+              transform={digitsOnly}
+              rules={{
+                required: "Please re-enter the account number",
+                validate: v =>
+                  v === getValues("accountNumber") ||
+                  "Account numbers do not match",
+              }}
+              inputClassName={fieldCls}
+            />
+            {match && (
+              <p className="text-[12px] text-[#16A34A] mt-1">Numbers match</p>
+            )}
+          </div>
+
+          <div>
+            <label className="text-[13px] font-medium">
+              Account holder name <span className="text-[#FB2C36]">*</span>
+            </label>
+            <AntdInput
+              name="accountHolderName"
+              maxLength={60}
+              control={control}
+              placeholder="Ex: Priya Sharma"
+              rules={{ required: "Account holder name is required" }}
+              inputClassName={fieldCls}
+            />
           </div>
         </div>
-      </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-6">
-        <div className="grid grid-cols-2 gap-x-8 gap-y-4">
-          {/* Full Name */}
-          <div>
-            <label className="text-[16px]">
-              Account Holder Name <span className="text-[#FB2C36]">*</span>
-            </label>
-            <AntdInput
-              name="fullName"
-              control={control}
-              placeholder="As per bank records"
-              rules={{ required: "Full name is required" }}
-              inputClassName="mt-2! rounded-[14px]"
-            />
+        {verifying && (
+          <div className="mt-5 border border-[#E5E7EB] rounded-xl px-5 py-4 text-[14px] text-[#5b6470]">
+            Verifying your account with a ₹1 test deposit…
           </div>
-
-          {/* Gender */}
-
-          {/* Father's Name */}
-          <div>
-            <label className="text-[16px]">
-              Account Number <span className="text-[#FB2C36]">*</span>
-            </label>
-            <AntdInput
-              name="fatherName"
-              control={control}
-              placeholder="Enter Account Number"
-              rules={{ required: "Father's name is required" }}
-              inputClassName="mt-2! rounded-[14px]"
-            />
-          </div>
-
-          {/* Mother's Name */}
-          <div>
-            <label className="text-[16px]">
-              IFSC Code <span className="text-[#FB2C36]">*</span>
-            </label>
-            <AntdInput
-              name="motherName"
-              control={control}
-              placeholder="Enter  IFSC Code"
-              rules={{ required: "Mother's name is required" }}
-              inputClassName="mt-2! rounded-[14px]"
-            />
-          </div>
-
-          {/* Blood Group */}
-          <div>
-            <label className="text-[16px]">
-              Branch Name<span className="text-[#FB2C36]">*</span>
-            </label>
-            <AntdInput
-              name="bloodGroup"
-              control={control}
-              placeholder="Enter Branch Name"
-              rules={{ required: "Blood group is required" }}
-              inputClassName="mt-2! rounded-[14px]"
-            />
-          </div>
-        </div>
-
-        <div className="flex justify-end mt-10">
-          <button
-            onClick={() => setCurrentStep(prev => Math.max(prev - 1, 0))}
-            className="px-6 py-2 bg-white rounded-xl border border-[#D1D5DC] text-[#1E899F] flex items-center text-base cursor-pointer"
-          >
-            <ChevronLeft size={18} className="text-[#1E899F]" /> Previous
-          </button>
-
-          <button
-            onClick={() =>
-              setCurrentStep(prev => Math.min(prev + 1, steps.length - 1))
-            }
-            className="px-6 py-2 bg-[#1E899F] text-white rounded-xl flex items-center ml-4 cursor-pointer"
-          >
-            Next Step <ChevronRight size={18} />
-          </button>
-        </div>
+        )}
+        {bankVerified && !verifying && (
+          <>
+            <div className="mt-5 flex items-center gap-4 border border-[#86EFAC] bg-[#F0FDF4] rounded-xl px-5 py-4">
+              <span className="w-9 h-9 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0">
+                <Check size={18} />
+              </span>
+              <div className="flex-1 text-[14px]">
+                <div className="font-semibold">Account verified</div>
+                <div>
+                  ₹1 test deposit succeeded · Name at bank:{" "}
+                  <b>{nameAtBank || (holder || "").toUpperCase()}</b>
+                  {fullName &&
+                  (nameAtBank || holder || "").toUpperCase() ===
+                    fullName.toUpperCase()
+                    ? " · matches your Aadhaar name"
+                    : ""}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={changeAccount}
+                className="px-4 py-2 bg-white border border-[#D1D5DC] rounded-lg text-[13px] cursor-pointer"
+              >
+                Change account
+              </button>
+            </div>
+            <p className="text-[13px] text-[#5b6470] mt-4">
+              Bank proof upload is no longer required — the account was
+              verified automatically.
+            </p>
+          </>
+        )}
+        <StepFooter
+          onPrevious={() => setCurrentStep(prev => Math.max(prev - 1, 0))}
+          onNext={handleNext}
+        />
       </form>
-    </div>
+    </StepCard>
   );
 };
 

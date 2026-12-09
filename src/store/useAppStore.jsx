@@ -2,6 +2,24 @@
 import { create } from "zustand";
 
 const useAppStore = create(set => ({
+  // HR "changes requested" payload (null when nothing is pending)
+  // { hr: {name, role, sentAt, message}, items: [{ id, step, stepName, title, note, fixed }], timeline: [...] }
+  changeRequest: null,
+  setChangeRequest: value => set({ changeRequest: value }),
+  markChangeFixed: id =>
+    set(state =>
+      state.changeRequest
+        ? {
+            changeRequest: {
+              ...state.changeRequest,
+              items: state.changeRequest.items.map(i =>
+                i.id === id ? { ...i, fixed: true } : i
+              ),
+            },
+          }
+        : {}
+    ),
+
   // ✅ Success Modal
   successModal: false,
 

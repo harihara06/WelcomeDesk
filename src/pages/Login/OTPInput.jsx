@@ -48,15 +48,15 @@ const OTPInput = ({ control, name = "otp" }) => {
 
         return (
           <div
-            className="flex gap-3"
+            className="flex w-full gap-2"
             onPaste={e => handlePaste(e, field.onChange)}
           >
             {otpValues.map((digit, index) => (
+              <div key={index} className="flex-1 min-w-0">
               <AntdInput
-                key={index}
                 name={`${name}[${index}]`}
                 control={control}
-                inputClassName="text-center text-lg w-[78px]! h-[58px]! rounded-[15px]! mt-2!"
+                inputClassName="text-center text-lg w-full! h-[58px]! rounded-[10px]! mt-2! bg-[#e8eefc]!"
                 inputProps={{
                   maxLength: 1,
                   ref: el => (inputsRef.current[index] = el),
@@ -72,6 +72,7 @@ const OTPInput = ({ control, name = "otp" }) => {
                     handleKeyDown(e, index, otpValues, field.onChange),
                 }}
               />
+              </div>
             ))}
           </div>
         );

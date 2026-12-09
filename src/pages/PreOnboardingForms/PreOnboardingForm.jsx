@@ -1,4 +1,5 @@
 import React from "react";
+import VerificationMethod from "./VerificationMethod";
 import PersonalDetails from "./PersonalDetails";
 import Address from "./Address";
 import EmergencyContact from "./EmergencyContact";
@@ -8,39 +9,46 @@ import Employment from "./Employment";
 import Education from "./Education";
 import References from "./References";
 import Review from "./Review";
+import ChangesRequested from "./ChangesRequested";
+import useAppStore from "../../store/useAppStore";
 
-const PreOnboardingForm = ({ steps, setCurrentStep, currentStep }) => {
-  console.log(steps, "steps", currentStep);
-
+const PreOnboardingForm = ({ steps, setCurrentStep, currentStep, goToStep, onFixing }) => {
+  const changeRequest = useAppStore(state => state.changeRequest);
   return (
     <div className="mb-10">
       {currentStep === 0 && (
-        <PersonalDetails setCurrentStep={setCurrentStep} steps={steps} />
+        <VerificationMethod setCurrentStep={setCurrentStep} steps={steps} />
       )}
       {currentStep === 1 && (
-        <Address setCurrentStep={setCurrentStep} steps={steps} />
+        <PersonalDetails setCurrentStep={setCurrentStep} steps={steps} />
       )}
       {currentStep === 2 && (
-        <EmergencyContact setCurrentStep={setCurrentStep} steps={steps} />
+        <Address setCurrentStep={setCurrentStep} steps={steps} />
       )}
       {currentStep === 3 && (
-        <Employment setCurrentStep={setCurrentStep} steps={steps} />
+        <EmergencyContact setCurrentStep={setCurrentStep} steps={steps} />
       )}
       {currentStep === 4 && (
-        <Education setCurrentStep={setCurrentStep} steps={steps} />
+        <Employment setCurrentStep={setCurrentStep} steps={steps} />
       )}
       {currentStep === 5 && (
-        <References setCurrentStep={setCurrentStep} steps={steps} />
+        <Education setCurrentStep={setCurrentStep} steps={steps} />
       )}
       {currentStep === 6 && (
-        <BankDetails setCurrentStep={setCurrentStep} steps={steps} />
+        <References setCurrentStep={setCurrentStep} steps={steps} />
       )}
       {currentStep === 7 && (
-        <Documents setCurrentStep={setCurrentStep} steps={steps} />
+        <BankDetails setCurrentStep={setCurrentStep} steps={steps} />
       )}
       {currentStep === 8 && (
-        <Review setCurrentStep={setCurrentStep} steps={steps} />
+        <Documents setCurrentStep={setCurrentStep} steps={steps} />
       )}
+      {currentStep === 9 &&
+        (changeRequest ? (
+          <ChangesRequested goToStep={goToStep} onFixing={onFixing} />
+        ) : (
+          <Review setCurrentStep={setCurrentStep} steps={steps} />
+        ))}
     </div>
   );
 };

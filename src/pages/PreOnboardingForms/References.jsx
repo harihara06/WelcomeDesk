@@ -1,86 +1,76 @@
-import { Collapse } from "antd";
-import { Trash2, Plus, ChevronLeft, ChevronRight } from "lucide-react";
-import { useForm, useFieldArray } from "react-hook-form";
+import { Collapse, Checkbox } from "antd";
+import { Trash2 } from "lucide-react";
+import { useFormContext, useFieldArray, Controller } from "react-hook-form";
 import AntdInput from "../../components/Forms/AntdInput";
 import AntdSelect from "../../components/Forms/AntdSelect";
-import EmploymentIcon from "../../assets/images/ReferenceIcon.svg";
+import { StepCard, StepFooter, AddDashed, Pill, fieldCls } from "./StepLayout";
 import { useState } from "react";
 
+import { phoneRules } from "../../utility/validationRules";
 const { Panel } = Collapse;
 const MAX_COMPANIES = 2;
 
-const defaultCompany = {
-  companyName: "",
-  location: "",
+const KNOW_OPTIONS = [
+  "Former manager",
+  "Current manager",
+  "Colleague",
+  "Client",
+  "Mentor / professor",
+].map(v => ({ label: v, value: v }));
+
+const defaultReference = {
+  name: "",
+  relationship: undefined,
   designation: "",
-  joiningDate: null,
-  exitDate: null,
-  ctc: "",
-  reason: "",
-  contactName: "",
-  contactEmail: "",
-  contactPhone: "",
-  address: "",
-  pincode: "",
+  company: "",
+  mobile: "",
+  email: "",
 };
 
 const References = ({ setCurrentStep, steps }) => {
-  const { control } = useForm({
-    defaultValues: {
-      totalExperience: "3 years 6 months",
-      skills: [],
-      companies: [defaultCompany],
-    },
-  });
+  const { control, trigger, getFieldState, watch } = useFormContext();
+  const references = watch("references") || [];
+  const added = references.filter(r => r?.name && r?.mobile).length;
   const [activeKey, setActiveKey] = useState(["0"]);
   const { fields, append, remove } = useFieldArray({
     control,
-    name: "companies",
+    name: "references",
   });
 
-  const addCompany = () => {
-    if (fields.length < MAX_COMPANIES) {
-      append(defaultCompany);
+  const handleNext = async () => {
+    const keys = ["name", "mobile"];
+    const names = fields.flatMap((_, i) => keys.map(k => `references.${i}.${k}`));
+    const ok = await trigger([...names, "referencesConsent"], {
+      shouldFocus: true,
+    });
+    if (ok) {
+      setCurrentStep(prev => Math.min(prev + 1, steps.length - 1));
+      return;
+    }
+    // open the first reference that has an error
+    const bad = fields.findIndex((_, i) =>
+      keys.some(k => getFieldState(`references.${i}.${k}`).error)
+    );
+    if (bad >= 0) setActiveKey([String(bad)]);
+  };
 
-      const newIndex = fields.length; // next index
-      setActiveKey([String(newIndex)]);
+  const addReference = () => {
+    if (fields.length < MAX_COMPANIES) {
+      append(defaultReference);
+      setActiveKey([String(fields.length)]);
     }
   };
 
   return (
-    <div className="w-[70%] m-auto bg-white rounded-2xl border border-gray-200 p-7 mt-70">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="bg-[#E6F4F7] p-3 rounded-xl">
-          <img src={EmploymentIcon} className="w-6 h-6" />
-        </div>
-        <div>
-          <div className="font-semibold text-[18px]">References</div>
-          <div className="text-gray-400 text-sm">Fill in the details below</div>
-        </div>
-      </div>
-
-      <div className="flex justify-between items-center mt-8 mb-4">
-        <h3 className="text-lg font-semibold text-[#101828]">
-          Minimum one reference is required
-        </h3>
-
-        <button
-          type="button"
-          onClick={addCompany}
-          disabled={fields.length >= MAX_COMPANIES}
-          className={`flex items-center gap-2 px-4 py-2 rounded-[11px]! text-sm
-            ${
-              fields.length >= MAX_COMPANIES
-                ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                : "bg-[#1E899F] text-white cursor-pointer"
-            }`}
-        >
-          <Plus size={16} /> Add Reference
-        </button>
-      </div>
-
-      {/* Collapse */}
+    <StepCard
+      title="References"
+      subtitle="At least 1 professional reference — ideally a former manager. Not a family member."
+      right={
+        <Pill tone={added >= 1 ? "green" : "amber"}>
+          {Math.min(added, 1)} of 1 required added
+        </Pill>
+      }
+    >
       <Collapse
         accordion
         expandIconPosition="end"
@@ -90,7 +80,7 @@ const References = ({ setCurrentStep, steps }) => {
       >
         {fields.map((item, index) => (
           <Panel
-            header={`References ${index + 1}`}
+            header={`Reference ${index + 1}`}
             key={String(index)}
             extra={
               fields.length > 1 && (
@@ -105,73 +95,101 @@ const References = ({ setCurrentStep, steps }) => {
               )
             }
           >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pr-20">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4">
               <AntdInput
-                name={`companies.${index}.companyName`}
+                name={`references.${index}.name`}
+                maxLength={60}
                 control={control}
-                label="Name"
+                label="Full name"
                 isMandatory
-                placeholder="Enter Name"
-                inputClassName="mt-1! rounded-[10px]! h-[38px]! p-2! border border-[#D1D5DC] bg-[#f9fafb]!"
+                placeholder="Ex: Suresh Kumar"
+                inputClassName={fieldCls}
               />
-
+              <AntdSelect
+                name={`references.${index}.relationship`}
+                control={control}
+                label="How do you know them?"
+                placeholder="Select"
+                options={KNOW_OPTIONS}
+                selectClassName="mt-1.5! h-[46px]!"
+              />
               <AntdInput
-                name={`companies.${index}.location`}
+                name={`references.${index}.designation`}
+                maxLength={80}
                 control={control}
                 label="Designation"
-                isMandatory
-                placeholder="Enter Designation"
-                inputClassName="mt-1! rounded-[10px]! h-[38px]! p-2! border border-[#D1D5DC] bg-[#f9fafb]!"
+                placeholder="Ex: Project Manager"
+                inputClassName={fieldCls}
               />
-
               <AntdInput
-                name={`companies.${index}.designation`}
+                name={`references.${index}.company`}
+                maxLength={100}
                 control={control}
                 label="Company"
-                isMandatory
-                placeholder="Enter Company"
-                inputClassName="mt-1! rounded-[10px]! h-[38px]! p-2! border border-[#D1D5DC] bg-[#f9fafb]!"
+                placeholder="Ex: ABC Pvt Ltd"
+                inputClassName={fieldCls}
               />
-
               <AntdInput
-                name={`companies.${index}.ctc`}
+                name={`references.${index}.mobile`}
                 control={control}
-                label="Mobile Number"
-                placeholder="Enter Mobile Number"
-                inputClassName="mt-1! rounded-[10px]! h-[38px]! p-2! border border-[#D1D5DC] bg-[#f9fafb]!"
+                label="Mobile number"
+                isMandatory
+                rules={phoneRules("Mobile Number is required")}
+                inputProps={{ maxLength: 10 }}
+                placeholder="Ex: 9876543210"
+                inputClassName={fieldCls}
               />
-
-              <div className="md:col-span-2">
+              <div>
                 <AntdInput
-                  name={`companies.${index}.reason`}
+                  name={`references.${index}.email`}
+                  maxLength={100}
                   control={control}
-                  label="Official Email Address"
-                  placeholder="Enter Official Email Address"
-                  inputClassName="mt-1! rounded-[10px]! h-[38px]! p-2! border border-[#D1D5DC] bg-[#f9fafb]!"
+                  label="Official email"
+                  placeholder="Ex: suresh.kumar@abc.com"
+                  inputClassName={fieldCls}
                 />
+                <p className="text-[12px] text-[#5b6470] mt-1">
+                  Work email helps faster verification
+                </p>
               </div>
             </div>
           </Panel>
         ))}
       </Collapse>
-      <div className="flex justify-end mt-10">
-        <button
-          onClick={() => setCurrentStep(prev => Math.max(prev - 1, 0))}
-          className="px-6 py-2 bg-white rounded-xl border border-[#D1D5DC] text-[#1E899F] flex items-center text-base cursor-pointer"
-        >
-          <ChevronLeft size={18} className="text-[#1E899F]" /> Previous
-        </button>
 
-        <button
-          onClick={() =>
-            setCurrentStep(prev => Math.min(prev + 1, steps.length - 1))
-          }
-          className="px-6 py-2 bg-[#1E899F] text-white rounded-xl flex items-center ml-4 cursor-pointer"
-        >
-          Next Step <ChevronRight size={18} />
-        </button>
-      </div>
-    </div>
+      <AddDashed
+        onClick={addReference}
+        disabled={fields.length >= MAX_COMPANIES}
+      >
+        + Add another reference
+      </AddDashed>
+
+      <Controller
+        name="referencesConsent"
+        control={control}
+        rules={{ validate: v => !!v || "Please confirm to continue" }}
+        render={({ field, fieldState: { error } }) => (
+          <div className="mt-5">
+            <label className="flex items-center gap-2.5 text-[14px] text-[#374151] cursor-pointer">
+              <Checkbox
+                checked={!!field.value}
+                onChange={e => field.onChange(e.target.checked)}
+              />
+              I’ve told my references that Viyani or its verification partner
+              may contact them.
+            </label>
+            {error && (
+              <p className="text-red-500 text-xs mt-1">{error.message}</p>
+            )}
+          </div>
+        )}
+      />
+
+      <StepFooter
+        onPrevious={() => setCurrentStep(prev => Math.max(prev - 1, 0))}
+        onNext={handleNext}
+      />
+    </StepCard>
   );
 };
 

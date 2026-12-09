@@ -36,7 +36,7 @@ const SuccessModal = ({ visible }) => {
           <SuccessAnimation />
           <div className="text-[18px] font-bold">
             {" "}
-            Pre-Onboarding Form submitted successfully
+            Welcome Desk Form submitted successfully
           </div>
           {/* <div className="text-sm text-gray-400 mt-2">
             Pre-Onboarding Form submitted successfully

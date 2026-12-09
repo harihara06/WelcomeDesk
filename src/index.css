@@ -15,9 +15,9 @@ body {
 
 /* Main selector */
 .custom-antd-select .ant-select-selector {
-  height: 50px !important;
+  height: 46px !important;
   padding: 0 15px !important;
-  border-radius: 11px !important;
+  border-radius: 8px !important;
   display: flex;
   align-items: center;
   border: 1px solid #d1d5dc !important;
@@ -46,10 +46,19 @@ body {
 }
 
 /* Arrow alignment */
-.custom-antd-select .ant-select-arrow {
+.custom-antd-select.ant-select .ant-select-arrow {
   right: 12px;
+  top: 50% !important; /* override global 83% rule; centre in the 46px select */
 }
 
+/* Keep text vertically centred in the 46px select */
+.custom-antd-select .ant-select-selection-item,
+.custom-antd-select .ant-select-selection-placeholder {
+  line-height: 44px !important;
+}
+.custom-antd-select {
+  height: 46px !important;
+}
 @font-face {
   font-family: "Satoshi";
   src: url("/src/assets/fonts/satoshi/Satoshi-Light.otf") format("opentype");
@@ -85,7 +94,7 @@ body {
   top: 83% !important;
 }
 .key-skills .ant-select .ant-select-arrow {
-  display: none !important;
+  top: 51% !important;
 }
 
 .ant-collapse .ant-collapse-content {
@@ -194,4 +203,242 @@ body {
 .ant-checkbox-checked:hover .ant-checkbox-inner {
   background-color: #1e899f !important;
   border-color: #1e899f !important;
+}
+
+/* Validation error state for the custom select */
+.custom-antd-select.ant-select-status-error .ant-select-selector,
+.custom-antd-select.ant-select-status-error:hover .ant-select-selector {
+  border-color: #ff4d4f !important;
+}
+
+/* ---------- Page animations ---------- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.anim-fade-up {
+  animation: fade-up 0.5s ease-out both;
+}
+.anim-fade-in {
+  animation: fade-in 0.8s ease-out both;
+}
+.anim-slide-right {
+  animation: slide-right 0.6s ease-out both;
+}
+
+/* Stagger the fields inside an animated form */
+.anim-stagger > * {
+  animation: fade-up 0.45s ease-out both;
+}
+.anim-stagger > *:nth-child(1) {
+  animation-delay: 0.1s;
+}
+.anim-stagger > *:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.anim-stagger > *:nth-child(3) {
+  animation-delay: 0.26s;
+}
+.anim-stagger > *:nth-child(4) {
+  animation-delay: 0.34s;
+}
+.anim-stagger > *:nth-child(5) {
+  animation-delay: 0.42s;
+}
+
+/* Button feedback */
+button {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+button:not(:disabled):hover {
+  box-shadow: 0 4px 12px rgba(30, 137, 159, 0.2);
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade-up,
+  .anim-fade-in,
+  .anim-slide-right,
+  .anim-stagger > * {
+    animation: none;
+  }
+}
+
+/* Waving hand next to the welcome heading */
+@keyframes wave {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  10%,
+  30% {
+    transform: rotate(14deg);
+  }
+  20%,
+  40% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+.wave-hand {
+  display: inline-block;
+  transform-origin: 70% 70%;
+  animation: wave 2.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wave-hand {
+    animation: none;
+  }
+}
+.ant-modal .ant-modal-content {
+  border-radius: 15px !important;
+}
+
+/* ---------- Welcome desk / stepper animations ---------- */
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.anim-letter {
+  display: inline-block;
+  white-space: pre;
+  animation: letter-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes step-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.6);
+  }
+  70% {
+    transform: translateY(-2px) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.anim-step {
+  animation: step-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes line-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.anim-line {
+  transform-origin: left center;
+  animation: line-grow 0.4s ease-out both;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(30, 137, 159, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 9px rgba(30, 137, 159, 0);
+  }
+}
+.step-active {
+  animation: pulse-ring 1.8s ease-out infinite;
+}
+
+@keyframes check-pop {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+  to {
+    transform: scale(1) rotate(0);
+  }
+}
+.anim-check {
+  animation: check-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.progress-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+.step-bubble {
+  transition: background-color 0.4s ease, color 0.4s ease, transform 0.3s ease;
+}
+.step-bubble:hover {
+  transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-letter,
+  .anim-step,
+  .anim-line,
+  .anim-check,
+  .step-active,
+  .progress-shimmer::after {
+    animation: none;
+  }
+}
+
+
+/* Collapse panels: white header and body */
+.ant-collapse,
+.ant-collapse > .ant-collapse-item > .ant-collapse-header,
+.ant-collapse > .ant-collapse-item > .ant-collapse-content {
+  background: #fff !important;
 }

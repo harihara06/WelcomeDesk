@@ -11,9 +11,9 @@ import {
   removeCookie,
 } from "../../utility/Utils";
 import headerLogo from "../../assets/images/header-logo.svg";
-import TutelarLogo from "../../assets/images/TutelarLogo.png";
-import Logo from "../../assets/Login/Logo.svg";
+import TutelarLogo from "../../assets/Login/Logo.svg";
 import { IdleTimerProvider } from "react-idle-timer";
+import LogoutModal from "../Modals/LogoutModal";
 
 // User Dropdown Menu
 
@@ -47,6 +47,22 @@ const Header = ({ onSidebarToggle }) => {
   const num1800 = 1800;
   const [selected, setSelected] = useState(options[0]);
   const [open, setOpen] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  // TODO: replace the fallbacks with the real candidate details from login
+  const candidateName = loginDetails?.name || "Kavisree R";
+  const onboardingId = loginDetails?.onboardingId || "ONB-2612-0041";
+  const initials = candidateName
+    .split(" ")
+    .map(w => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  const [savedAt] = useState(() =>
+    new Date().toLocaleTimeString("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => setAnimateText(true), animationTimeout);
@@ -156,33 +172,55 @@ const Header = ({ onSidebarToggle }) => {
         pauseOnHover
         draggable
       />
-      <header className="h-18   bg-white flex items-center justify-between px-27">
+      <header className="h-[60px] bg-white border-b border-[#EDEDED] flex items-center justify-between px-4 md:px-[7%]">
         <IdleTimerProvider
           timeout={TIMEOUT_DELAY * num1800}
           onIdle={onIdle}
         ></IdleTimerProvider>
-        <div className="flex items-center space-x-4">
-          <img src={Logo} alt="viyani" className="w-30" />
+        <div className="flex items-center gap-3">
+          <svg width="22" height="19" viewBox="0 0 26 22" fill="none">
+            <path d="M0 0h8l5 11 5-11h8L13 22z" fill="#1E899F" />
+          </svg>
+          <span className="font-bold tracking-[0.2em] text-[15px] text-[#0f1b24]">
+            VIYANI
+          </span>
         </div>
 
-        <div className="flex items-center space-x-3 ">
-          <div className="h-6 w-px bg-[#2a3f644d] mx-4 mr-6"></div>
-
-          <div className="w-8 h-8 bg-linear-to-r from-[#3FC4DC] to-[#47C0B5] rounded-full flex items-center justify-center text-white text-sm font-medium mr-2">
-            JD
-          </div>
-          <div className="text-left">
-            <div className="text-sm font-medium text-[#010101]">John Doe</div>
-
-            <div className="text-xs text-[#010101B2] capitalize">
-              johndoe13@gmail.com
+        <div className="flex items-center gap-2 sm:gap-3 md:gap-5">
+          <span className="hidden sm:flex items-center gap-1.5 text-[13px] text-[#374151]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+            Saved {savedAt}
+          </span>
+          <a
+            href="mailto:hr@xylium.com"
+            className="text-[12px] sm:text-[13px] text-[#1E899F] border border-[#cfe3e8] rounded-full px-3 sm:px-4 py-1 sm:py-1.5 hover:bg-[#F2F9FB] whitespace-nowrap"
+          >
+            Need help?<span className="hidden sm:inline"> Contact HR</span>
+          </a>
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 bg-[#1f6f82] rounded-full flex items-center justify-center text-white text-[12px] font-semibold">
+              {initials}
+            </div>
+            <div className="hidden sm:block text-left leading-tight">
+              <div className="text-[13px] font-semibold text-[#101828]">
+                {candidateName}
+              </div>
+              <div className="text-[12px] text-gray-500">{onboardingId}</div>
             </div>
           </div>
-          <div onClick={() => handleLogout()} className="cursor-pointer">
-            <LogOut className="text-[#010101B2] ml-2" size={18} />
+          <div
+            onClick={() => setShowLogoutModal(true)}
+            className="cursor-pointer"
+          >
+            <LogOut className="text-[#6B7280]" size={18} />
           </div>
         </div>
       </header>
+      <LogoutModal
+        open={showLogoutModal}
+        onCancel={() => setShowLogoutModal(false)}
+        onConfirm={handleLogout}
+      />
     </>
   );
 };

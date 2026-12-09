@@ -15,12 +15,20 @@ const AntdInput = ({
   inputClassName = '',
   isMandatory = false,
   isOptional = false,
+  maxLength,
 }) => {
+  // A field marked mandatory gets a "required" rule automatically
+  const fieldRules =
+    rules ??
+    (isMandatory
+      ? { required: `${label || placeholder || 'This field'} is required` }
+      : undefined);
+
   return (
     <div className={`w-full ${className}`}>
       {label && (
         <label className="block mb-1">
-          <span className="text-[#0F172B] text-[16px] font-normal">
+          <span className="text-[#0F172B] text-[14px] font-normal">
             {label}
           </span>
           {isMandatory && <span className="text-[#FB2C36] ml-1">*</span>}
@@ -31,17 +39,28 @@ const AntdInput = ({
       <Controller
         name={name}
         control={control}
-        rules={rules}
-        render={({ field }) => (
-          <Input
-            {...field}
-            {...inputProps}
-            className={`${inputClassName}  h-[50px] p-[15px] text-[16px] rounded-[11px]`}
-            type={type}
-            placeholder={placeholder}
-            disabled={disabled}
-            autoComplete="off"
-          />
+        rules={fieldRules}
+        render={({ field, fieldState: { error } }) => (
+          <>
+            <Input
+              {...field}
+              {...inputProps}
+              onChange={(e) => {
+                field.onChange(e);
+                inputProps.onChange?.(e);
+              }}
+              status={error ? 'error' : undefined}
+              className={`${inputClassName}  h-[40px] p-[15px] text-[14px] rounded-[11px]`}
+              type={type}
+              maxLength={inputProps.maxLength ?? maxLength}
+              placeholder={placeholder}
+              disabled={disabled}
+              autoComplete="off"
+            />
+            {error && (
+              <p className="text-red-500 text-xs mt-1">{error.message}</p>
+            )}
+          </>
         )}
       />
     </div>

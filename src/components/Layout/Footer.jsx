@@ -1,4 +1,5 @@
 import React from "react";
+import { handleRedirect } from "../../utility/Utils";
 
 const Footer = () => {
   return (
