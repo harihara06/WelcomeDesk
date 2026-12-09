@@ -8,7 +8,7 @@ import LoginDot from "../../assets/Login/login-dot.svg";
 import Logo from "../../assets/Login/Logo.svg";
 import LoginAnimation from "../../components/Lottie/LoginAnimation";
 import PrimaryButton from "../../components/Buttons/PrimaryButton.jsx";
-import { handleRedirect, setCookie } from "../../utility/Utils.jsx";
+import { setCookie } from "../../utility/Utils.jsx";
 import OTPInput from "./OTPInput.jsx";
 import { Checkbox } from "antd";
 import { showSuccess } from "../../components/UI/toastUtils.jsx";
@@ -94,12 +94,12 @@ const Index = () => {
   return (
     <div className="flex min-h-screen">
       {/* Left Section */}
-      <div className="hidden lg:block lg:w-[30%] relative overflow-hidden bg-gradient-to-b from-[#4a90b0] to-[#347a9c]">
+      <div className="w-[30%] relative overflow-hidden bg-gradient-to-br from-[#2f8fa3] to-[#0b6f86]">
         <div className="absolute w-[1100px] h-[1100px] rounded-full bg-white/4 top-[-500px] left-[-500px]" />
         <div className="absolute w-[1400px] h-[1400px] rounded-full bg-white/4 top-[-590px] left-[-650px]" />
         <div className="absolute w-[700px] h-[700px] rounded-full bg-white/4 top-[-250px] left-[-280px]" />
 
-        <div className="px-16 py-10 anim-slide-right">
+        <div className="px-16 py-10">
           <p className="text-white text-[35px] font-bold leading-[3rem]">
             Simplify Your <br /> HR Operations
           </p>
@@ -109,13 +109,13 @@ const Index = () => {
           </p>
         </div>
 
-        <div className="anim-fade-in"><LoginAnimation /></div>
+        <LoginAnimation />
       </div>
 
       {/* Right Section */}
-      <div className="w-full lg:w-[70%] bg-[#f4f5f7] flex items-center justify-center">
-        <div className="w-full lg:w-[80%] min-h-screen p-2 border-x border-gray-bg-secondary flex flex-col items-center justify-center">
-          <div className="anim-fade-up bg-white p-4 w-full max-w-[600px] lg:w-[60%] lg:min-w-[420px] shadow-md rounded-2xl relative">
+      <div className="w-[70%] bg-gray-bg-primary flex items-center justify-center">
+        <div className="w-[80%] h-full p-2 border-x border-gray-bg-secondary flex items-center justify-center">
+          <div className="bg-white p-4 w-[80%] border-x border-gray-bg-tertiary shadow rounded-2xl relative">
             {/* Dots */}
             <img src={LoginDot} alt="" className="absolute" />
             <img src={LoginDot} alt="" className="absolute right-3" />
@@ -138,7 +138,7 @@ const Index = () => {
             {/* ✅ FORM START */}
             <form
               onSubmit={handleSubmit(onSubmit)}
-              className="mt-6 space-y-4 px-2 sm:px-18 anim-stagger"
+              className="mt-6 space-y-4 px-18"
             >
               <div>
                 <label className="text-[16px]">Your Onboarding ID</label>
@@ -147,9 +147,9 @@ const Index = () => {
                   <AntdInput
                     name="onboardingId"
                     control={control}
-                    placeholder="Enter Your Onboarding ID"
-                    rules={{ required: "Onboarding ID is required" }}
-                    inputClassName="mt-2 rounded-[10px] bg-[#e8eefc]! border-[#cfe3e8]!"
+                    placeholder="Enter your onboarding ID"
+                    // rules={{ required: "Email is required" }}
+                    inputClassName="mt-2 rounded-[14px]"
                     inputProps={{
                       prefix: <User size={18} className="text-gray-400 mr-1" />,
                       onChange: e => setOnboardingId(e.target.value),
@@ -168,15 +168,9 @@ const Index = () => {
                   <AntdInput
                     name="email"
                     control={control}
-                    placeholder="Enter Your Email Address"
-                    rules={{
-                      required: "Email address is required",
-                      pattern: {
-                        value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                        message: "Enter a valid email address",
-                      },
-                    }}
-                    inputClassName="mt-2 rounded-[10px] bg-[#e8eefc]! border-[#cfe3e8]!"
+                    placeholder="Enter your email address"
+                    // rules={{ required: "Email is required" }}
+                    inputClassName="mt-2 rounded-[14px]"
                     inputProps={{
                       prefix: <Mail size={18} className="text-gray-400 mr-1" />,
                       onChange: e => setEmailAddress(e.target.value),
@@ -255,7 +249,7 @@ const Index = () => {
               )}
 
               <PrimaryButton
-                className="w-full font-semibold! mt-4! mb-12! bg-[#0a1330]! hover:bg-[#0a1330]/90! border-[#0a1330]! rounded-[10px]!"
+                className="w-full font-semibold! mt-4! mb-12!"
                 htmlType="submit"
               >
                 <Mail size={19} className="text-white mr-1 " /> Send
@@ -265,10 +259,6 @@ const Index = () => {
             </form>
             {/* ✅ FORM END */}
           </div>
-          <p className="mt-10 text-[13px] text-gray-400 text-center">
-            © 2021 - {new Date().getFullYear()} Viyani Technology Solutions. All
-            Rights Reserved
-          </p>
         </div>
       </div>
     </div>

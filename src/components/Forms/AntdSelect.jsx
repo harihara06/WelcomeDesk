@@ -16,13 +16,6 @@ const AntdSelect = ({
   isMandatory = false,
   isOptional = false,
 }) => {
-  // A field marked mandatory gets a "required" rule automatically
-  const fieldRules =
-    rules ??
-    (isMandatory
-      ? { required: `${label || placeholder || 'This field'} is required` }
-      : undefined);
-
   return (
     <div className={`w-full ${className}`}>
       {label && (
@@ -38,7 +31,7 @@ const AntdSelect = ({
       <Controller
         name={name}
         control={control}
-        rules={fieldRules}
+        rules={rules}
         render={({ field, fieldState: { error } }) => (
           <>
             <Select
@@ -46,7 +39,6 @@ const AntdSelect = ({
               {...inputProps}
               placeholder={placeholder}
               disabled={disabled}
-              status={error ? 'error' : undefined}
               options={options}
               className={`custom-antd-select w-full ${
                 error ? 'border-red-500!' : ''

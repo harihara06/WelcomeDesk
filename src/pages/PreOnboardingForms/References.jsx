@@ -1,48 +1,46 @@
 import { Collapse } from "antd";
 import { Trash2, Plus, ChevronLeft, ChevronRight } from "lucide-react";
-import { useFormContext, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import AntdInput from "../../components/Forms/AntdInput";
 import AntdSelect from "../../components/Forms/AntdSelect";
 import EmploymentIcon from "../../assets/images/ReferenceIcon.svg";
 import { useState } from "react";
 
-import { phoneRules } from "../../utility/validationRules";
 const { Panel } = Collapse;
 const MAX_COMPANIES = 2;
 
-const defaultReference = {
-  name: "",
+const defaultCompany = {
+  companyName: "",
+  location: "",
   designation: "",
-  company: "",
-  mobile: "",
-  email: "",
+  joiningDate: null,
+  exitDate: null,
+  ctc: "",
+  reason: "",
+  contactName: "",
+  contactEmail: "",
+  contactPhone: "",
+  address: "",
+  pincode: "",
 };
 
 const References = ({ setCurrentStep, steps }) => {
-  const { control, trigger, getFieldState } = useFormContext();
+  const { control } = useForm({
+    defaultValues: {
+      totalExperience: "3 years 6 months",
+      skills: [],
+      companies: [defaultCompany],
+    },
+  });
   const [activeKey, setActiveKey] = useState(["0"]);
   const { fields, append, remove } = useFieldArray({
     control,
-    name: "references",
+    name: "companies",
   });
-
-  const handleNext = async () => {
-    const keys = ["name", "mobile"];
-    const names = fields.flatMap((_, i) => keys.map(k => `references.${i}.${k}`));
-    if (await trigger(names, { shouldFocus: true })) {
-      setCurrentStep(prev => Math.min(prev + 1, steps.length - 1));
-      return;
-    }
-    // open the first reference that has an error
-    const bad = fields.findIndex((_, i) =>
-      keys.some(k => getFieldState(`references.${i}.${k}`).error)
-    );
-    if (bad >= 0) setActiveKey([String(bad)]);
-  };
 
   const addCompany = () => {
     if (fields.length < MAX_COMPANIES) {
-      append(defaultReference);
+      append(defaultCompany);
 
       const newIndex = fields.length; // next index
       setActiveKey([String(newIndex)]);
@@ -50,7 +48,7 @@ const References = ({ setCurrentStep, steps }) => {
   };
 
   return (
-    <div className="anim-fade-up w-[92%] md:w-[85%] lg:w-[70%] m-auto bg-white rounded-2xl border border-gray-200 p-4 sm:p-7 mt-8!">
+    <div className="w-[70%] m-auto bg-white rounded-2xl border border-gray-200 p-7 mt-70">
       {/* Header */}
       <div className="flex items-center gap-3">
         <div className="bg-[#E6F4F7] p-3 rounded-xl">
@@ -107,49 +105,48 @@ const References = ({ setCurrentStep, steps }) => {
               )
             }
           >
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:pr-20">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pr-20">
               <AntdInput
-                name={`references.${index}.name`}
+                name={`companies.${index}.companyName`}
                 control={control}
                 label="Name"
                 isMandatory
-                placeholder="Ex: Suresh Kumar"
+                placeholder="Enter Name"
                 inputClassName="mt-1! rounded-[10px]! h-[38px]! p-2! border border-[#D1D5DC] bg-[#f9fafb]!"
               />
 
               <AntdInput
-                name={`references.${index}.designation`}
+                name={`companies.${index}.location`}
                 control={control}
                 label="Designation"
-                placeholder="Ex: Project Manager"
+                isMandatory
+                placeholder="Enter Designation"
                 inputClassName="mt-1! rounded-[10px]! h-[38px]! p-2! border border-[#D1D5DC] bg-[#f9fafb]!"
               />
 
               <AntdInput
-                name={`references.${index}.company`}
+                name={`companies.${index}.designation`}
                 control={control}
                 label="Company"
-                placeholder="Ex: ABC Pvt Ltd"
+                isMandatory
+                placeholder="Enter Company"
                 inputClassName="mt-1! rounded-[10px]! h-[38px]! p-2! border border-[#D1D5DC] bg-[#f9fafb]!"
               />
 
               <AntdInput
-                name={`references.${index}.mobile`}
+                name={`companies.${index}.ctc`}
                 control={control}
                 label="Mobile Number"
-                isMandatory
-                rules={phoneRules("Mobile Number is required")}
-                inputProps={{ maxLength: 10 }}
-                placeholder="Ex: 9876543210"
+                placeholder="Enter Mobile Number"
                 inputClassName="mt-1! rounded-[10px]! h-[38px]! p-2! border border-[#D1D5DC] bg-[#f9fafb]!"
               />
 
-              <div className="">
+              <div className="md:col-span-2">
                 <AntdInput
-                  name={`references.${index}.email`}
+                  name={`companies.${index}.reason`}
                   control={control}
                   label="Official Email Address"
-                  placeholder="Ex: suresh.kumar@abc.com"
+                  placeholder="Enter Official Email Address"
                   inputClassName="mt-1! rounded-[10px]! h-[38px]! p-2! border border-[#D1D5DC] bg-[#f9fafb]!"
                 />
               </div>
@@ -166,10 +163,9 @@ const References = ({ setCurrentStep, steps }) => {
         </button>
 
         <button
-
-          type="button"
-
-          onClick={handleNext}
+          onClick={() =>
+            setCurrentStep(prev => Math.min(prev + 1, steps.length - 1))
+          }
           className="px-6 py-2 bg-[#1E899F] text-white rounded-xl flex items-center ml-4 cursor-pointer"
         >
           Next Step <ChevronRight size={18} />

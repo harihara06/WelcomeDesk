@@ -2,16 +2,12 @@
 import React, { useState } from "react";
 import DocIcon from "../../assets/images/DocumentsIcon.svg";
 import { ChevronRight, ChevronLeft, Trash2, Check } from "lucide-react";
-import { useFormContext } from "react-hook-form";
 
 const Documents = ({ setCurrentStep, steps }) => {
-  const { watch, setValue } = useFormContext();
-  const files = watch("documentFiles") || {};
-  const setFiles = (updater) => setValue("documentFiles", updater(files));
-  const education = watch("education") || [];
+  const [files, setFiles] = useState({});
 
   const handleFileChange = (key, file) => {
-    setFiles((prev) => ({
+    setFiles(prev => ({
       ...prev,
       [key]: file,
     }));
@@ -29,7 +25,7 @@ const Documents = ({ setCurrentStep, steps }) => {
             <input
               type="file"
               className="hidden"
-              onChange={(e) => {
+              onChange={e => {
                 const selectedFile = e.target.files[0];
                 if (selectedFile) {
                   handleFileChange(key, selectedFile);
@@ -71,23 +67,33 @@ const Documents = ({ setCurrentStep, steps }) => {
     );
   };
 
-  const handleDeleteFile = (key) => {
-    setFiles((prev) => {
+  const handleDeleteFile = key => {
+    setFiles(prev => {
       const updated = { ...prev };
       delete updated[key];
       return updated;
     });
   };
 
-  const documents = education.map((item, idx) => ({
-    education: `Education ${idx + 1}`,
-    instituteName: item?.institute,
-    major: item?.degree,
-    yearOfPassing: item?.yearOfPassing,
-  }));
+  const documents = [
+    {
+      education: "Education 1",
+      instituteName: "Anna University",
+      major: "BE - Electronics and Communication",
+      yearOfPassing: "2020",
+      file: "",
+    },
+    {
+      education: "Education 2",
+      instituteName: "Karpagam University",
+      major: "MBA - Finance",
+      yearOfPassing: "2024",
+      file: "",
+    },
+  ];
 
   return (
-    <div className="anim-fade-up w-[92%] md:w-[85%] lg:w-[70%] m-auto bg-white rounded-2xl border  border-gray-200  p-4 sm:p-7 mt-8! ">
+    <div className="w-[70%] m-auto bg-white rounded-2xl border  border-gray-200  p-7 mt-63! ">
       <div className="flex  mb-4">
         <img src={DocIcon} className="w-[2.6rem]" />
         <div className="ml-3">
@@ -98,12 +104,12 @@ const Documents = ({ setCurrentStep, steps }) => {
         </div>
       </div>
 
-      <div className="mb-6 overflow-x-auto">
+      <div className="mb-6">
         <div className="bg-[#559CAB] text-white px-4 py-4 rounded-t-md text-sm font-medium">
           KYC Documents
         </div>
 
-        <table className="w-full min-w-[560px] text-sm">
+        <table className="w-full  text-sm">
           <tbody>
             {[
               "PAN Card",
@@ -137,12 +143,12 @@ const Documents = ({ setCurrentStep, steps }) => {
         </table>
       </div>
 
-      <div className="mb-6 overflow-x-auto">
+      <div className="mb-6">
         <div className="bg-[#559CAB] text-white px-4 py-4 rounded-t-md text-sm font-medium">
           Attach Documents
         </div>
 
-        <table className="w-full min-w-[560px] border border-[#E5E7EB] text-sm">
+        <table className="w-full border border-[#E5E7EB] text-sm">
           <tbody>
             {documents.map((item, idx) => (
               <tr key={idx} className="border-t border-[#D1D5DC]">
@@ -166,7 +172,7 @@ const Documents = ({ setCurrentStep, steps }) => {
 
       <div className="flex justify-end mt-10">
         <button
-          onClick={() => setCurrentStep((prev) => Math.max(prev - 1, 0))}
+          onClick={() => setCurrentStep(prev => Math.max(prev - 1, 0))}
           className="px-6 py-2 bg-white rounded-xl border border-[#D1D5DC] text-[#1E899F] flex items-center text-base cursor-pointer"
         >
           <ChevronLeft size={18} className="text-[#1E899F]" /> Previous
@@ -174,7 +180,7 @@ const Documents = ({ setCurrentStep, steps }) => {
 
         <button
           onClick={() =>
-            setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1))
+            setCurrentStep(prev => Math.min(prev + 1, steps.length - 1))
           }
           className="px-6 py-2 bg-[#1E899F] text-white rounded-xl flex items-center ml-4 cursor-pointer"
         >

@@ -369,7 +369,7 @@ const ContextMenu = ({ menus, activeIcon }) => {
         <input
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder="Search Modules..."
+          placeholder="Search modules..."
           className="bg-transparent outline-none w-full text-sm"
         />
       </div>

@@ -1,21 +1,14 @@
 import React from "react";
-import { useFormContext } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import EmergencyIcon from "../../assets/images/emergencycall-icon.svg";
 import AntdInput from "../../components/Forms/AntdInput";
 import { ChevronRight, ChevronLeft } from "lucide-react";
-import { phoneRules } from "../../utility/validationRules";
 
 const EmergencyContact = ({ setCurrentStep, steps }) => {
-  const { control, handleSubmit, trigger } = useFormContext();
+  const { control, handleSubmit } = useForm();
   const onSubmit = () => {};
-  const handleNext = async () => {
-    const names = ["emergencyName", "emergencyPhone", "emergencyRelationship"];
-    if (await trigger(names, { shouldFocus: true })) {
-      setCurrentStep(prev => Math.min(prev + 1, steps.length - 1));
-    }
-  };
   return (
-    <div className="anim-fade-up w-[92%] md:w-[85%] lg:w-[70%] m-auto bg-white rounded-2xl border  border-gray-200  p-4 sm:p-7  mt-8!">
+    <div className="w-[70%] m-auto bg-white rounded-2xl border  border-gray-200  p-7  mt-63!">
       <div className="flex ">
         <img src={EmergencyIcon} className="w-[2.6rem]" />
         <div className="ml-3">
@@ -27,17 +20,17 @@ const EmergencyContact = ({ setCurrentStep, steps }) => {
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-4">
           {/* Full Name */}
           <div>
             <label className="text-[16px]">
               Contact Person Name <span className="text-[#FB2C36]">*</span>
             </label>
             <AntdInput
-              name="emergencyName"
+              name="fullName"
               control={control}
-              placeholder="Ex: Rajesh Sharma"
-              rules={{ required: "Contact person name is required" }}
+              placeholder="Enter Contact Person Name"
+              rules={{ required: "Full name is required" }}
               inputClassName="mt-2! rounded-[14px]"
             />
           </div>
@@ -46,11 +39,14 @@ const EmergencyContact = ({ setCurrentStep, steps }) => {
 
           {/* Father's Name */}
           <div>
-            <label className="text-[16px]">Contact Person Email</label>
+            <label className="text-[16px]">
+              Contact Person Email <span className="text-[#FB2C36]">*</span>
+            </label>
             <AntdInput
-              name="emergencyEmail"
+              name="fatherName"
               control={control}
-              placeholder="Ex: rajesh.sharma@gmail.com"
+              placeholder="Enter Contact Person Email"
+              rules={{ required: "Father's name is required" }}
               inputClassName="mt-2! rounded-[14px]"
             />
           </div>
@@ -61,11 +57,10 @@ const EmergencyContact = ({ setCurrentStep, steps }) => {
               Contact Person Phone <span className="text-[#FB2C36]">*</span>
             </label>
             <AntdInput
-              name="emergencyPhone"
+              name="motherName"
               control={control}
-              placeholder="Ex: 9876543210"
-              rules={phoneRules("Contact person phone is required")}
-              inputProps={{ maxLength: 10 }}
+              placeholder="Enter  Contact Person Phone"
+              rules={{ required: "Mother's name is required" }}
               inputClassName="mt-2! rounded-[14px]"
             />
           </div>
@@ -76,10 +71,10 @@ const EmergencyContact = ({ setCurrentStep, steps }) => {
               Relationship<span className="text-[#FB2C36]">*</span>
             </label>
             <AntdInput
-              name="emergencyRelationship"
+              name="bloodGroup"
               control={control}
-              placeholder="Ex: Father"
-              rules={{ required: "Relationship is required" }}
+              placeholder="Enter Relationship"
+              rules={{ required: "Blood group is required" }}
               inputClassName="mt-2! rounded-[14px]"
             />
           </div>
@@ -94,10 +89,9 @@ const EmergencyContact = ({ setCurrentStep, steps }) => {
           </button>
 
           <button
-
-            type="button"
-
-            onClick={handleNext}
+            onClick={() =>
+              setCurrentStep(prev => Math.min(prev + 1, steps.length - 1))
+            }
             className="px-6 py-2 bg-[#1E899F] text-white rounded-xl flex items-center ml-4 cursor-pointer"
           >
             Next Step <ChevronRight size={18} />

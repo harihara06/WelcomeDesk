@@ -1,5 +1,4 @@
 import React from "react";
-import VerificationMethod from "./VerificationMethod";
 import PersonalDetails from "./PersonalDetails";
 import Address from "./Address";
 import EmergencyContact from "./EmergencyContact";
@@ -11,36 +10,35 @@ import References from "./References";
 import Review from "./Review";
 
 const PreOnboardingForm = ({ steps, setCurrentStep, currentStep }) => {
+  console.log(steps, "steps", currentStep);
+
   return (
     <div className="mb-10">
       {currentStep === 0 && (
-        <VerificationMethod setCurrentStep={setCurrentStep} steps={steps} />
-      )}
-      {currentStep === 1 && (
         <PersonalDetails setCurrentStep={setCurrentStep} steps={steps} />
       )}
-      {currentStep === 2 && (
+      {currentStep === 1 && (
         <Address setCurrentStep={setCurrentStep} steps={steps} />
       )}
-      {currentStep === 3 && (
+      {currentStep === 2 && (
         <EmergencyContact setCurrentStep={setCurrentStep} steps={steps} />
       )}
-      {currentStep === 4 && (
+      {currentStep === 3 && (
         <Employment setCurrentStep={setCurrentStep} steps={steps} />
       )}
-      {currentStep === 5 && (
+      {currentStep === 4 && (
         <Education setCurrentStep={setCurrentStep} steps={steps} />
       )}
-      {currentStep === 6 && (
+      {currentStep === 5 && (
         <References setCurrentStep={setCurrentStep} steps={steps} />
       )}
-      {currentStep === 7 && (
+      {currentStep === 6 && (
         <BankDetails setCurrentStep={setCurrentStep} steps={steps} />
       )}
-      {currentStep === 8 && (
+      {currentStep === 7 && (
         <Documents setCurrentStep={setCurrentStep} steps={steps} />
       )}
-      {currentStep === 9 && (
+      {currentStep === 8 && (
         <Review setCurrentStep={setCurrentStep} steps={steps} />
       )}
     </div>

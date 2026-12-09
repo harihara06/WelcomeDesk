@@ -22,7 +22,6 @@
     "cookie-universal": "^2.2.2",
     "crypto-es": "^2.1.0",
     "crypto-js": "^4.2.0",
-    "dayjs": "^1.11.23",
     "lodash": "^4.17.21",
     "lottie-react": "^2.4.1",
     "lottie-web": "^5.10.2",

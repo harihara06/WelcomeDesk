@@ -1,31 +1,14 @@
 import React from "react";
-import { useFormContext } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import BankIcon from "../../assets/images/BankDetails.svg";
 import AntdInput from "../../components/Forms/AntdInput";
-import AntdSelect from "../../components/Forms/AntdSelect";
-import ValidatedInput from "../../components/Forms/ValidatedInput";
 import { ChevronRight, ChevronLeft } from "lucide-react";
 
-const digitsOnly = v => v.replace(/\D/g, "");
-const upperAlnum = v => v.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
-
 const BankDetails = ({ setCurrentStep, steps }) => {
-  const { control, handleSubmit, getValues, trigger } = useFormContext();
+  const { control, handleSubmit } = useForm();
   const onSubmit = () => {};
-  const handleNext = async () => {
-    const names = [
-      "bankName",
-      "accountHolderName",
-      "accountNumber",
-      "confirmAccountNumber",
-      "ifscCode",
-    ];
-    if (await trigger(names, { shouldFocus: true })) {
-      setCurrentStep(prev => Math.min(prev + 1, steps.length - 1));
-    }
-  };
   return (
-    <div className="anim-fade-up w-[92%] md:w-[85%] lg:w-[70%] m-auto bg-white rounded-2xl border  border-gray-200  p-4 sm:p-7  mt-8!">
+    <div className="w-[70%] m-auto bg-white rounded-2xl border  border-gray-200  p-7  mt-63!">
       <div className="flex ">
         <img src={BankIcon} className="w-[2.6rem]" />
         <div className="ml-3">
@@ -37,113 +20,62 @@ const BankDetails = ({ setCurrentStep, steps }) => {
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4">
-          {/* Bank Name */}
-          <div>
-            <label className="text-[16px]">
-              Bank Name <span className="text-[#FB2C36]">*</span>
-            </label>
-            <AntdInput
-              name="bankName"
-              control={control}
-              placeholder="Ex: Indian Overseas Bank"
-              rules={{ required: "Bank name is required" }}
-              inputClassName="mt-2! rounded-[14px]"
-            />
-          </div>
-
-          {/* Account Holder Name */}
+        <div className="grid grid-cols-2 gap-x-8 gap-y-4">
+          {/* Full Name */}
           <div>
             <label className="text-[16px]">
               Account Holder Name <span className="text-[#FB2C36]">*</span>
             </label>
             <AntdInput
-              name="accountHolderName"
+              name="fullName"
               control={control}
-              placeholder="Ex: Priya Sharma"
-              rules={{ required: "Account holder name is required" }}
+              placeholder="As per bank records"
+              rules={{ required: "Full name is required" }}
               inputClassName="mt-2! rounded-[14px]"
             />
           </div>
 
-          {/* Account Number */}
+          {/* Gender */}
+
+          {/* Father's Name */}
           <div>
             <label className="text-[16px]">
               Account Number <span className="text-[#FB2C36]">*</span>
             </label>
-            <ValidatedInput
-              name="accountNumber"
+            <AntdInput
+              name="fatherName"
               control={control}
-              placeholder="Ex: 137501000015637"
-              maxLength={18}
-              transform={digitsOnly}
-              rules={{
-                required: "Account number is required",
-                pattern: {
-                  value: /^\d{9,18}$/,
-                  message: "Account number must be 9 to 18 digits",
-                },
-              }}
+              placeholder="Enter Account Number"
+              rules={{ required: "Father's name is required" }}
               inputClassName="mt-2! rounded-[14px]"
             />
           </div>
 
-          {/* Confirm Account Number */}
-          <div>
-            <label className="text-[16px]">
-              Confirm Account Number <span className="text-[#FB2C36]">*</span>
-            </label>
-            <ValidatedInput
-              name="confirmAccountNumber"
-              control={control}
-              placeholder="Ex: 137501000015637"
-              maxLength={18}
-              transform={digitsOnly}
-              rules={{
-                required: "Please re-enter the account number",
-                validate: v =>
-                  v === getValues("accountNumber") ||
-                  "Account numbers do not match",
-              }}
-              inputClassName="mt-2! rounded-[14px]"
-            />
-          </div>
-
-          {/* IFSC Code */}
+          {/* Mother's Name */}
           <div>
             <label className="text-[16px]">
               IFSC Code <span className="text-[#FB2C36]">*</span>
             </label>
-            <ValidatedInput
-              name="ifscCode"
+            <AntdInput
+              name="motherName"
               control={control}
-              placeholder="Ex: IOBA0001375"
-              maxLength={11}
-              transform={upperAlnum}
-              rules={{
-                required: "IFSC code is required",
-                pattern: {
-                  value: /^[A-Z]{4}0[A-Z0-9]{6}$/,
-                  message: "IFSC format: 4 letters, 0, then 6 letters/digits",
-                },
-              }}
+              placeholder="Enter  IFSC Code"
+              rules={{ required: "Mother's name is required" }}
               inputClassName="mt-2! rounded-[14px]"
             />
           </div>
 
-          {/* Account Type */}
+          {/* Blood Group */}
           <div>
-            <label className="text-[16px]">Account Type</label>
-            <AntdSelect
-              name="accountType"
+            <label className="text-[16px]">
+              Branch Name<span className="text-[#FB2C36]">*</span>
+            </label>
+            <AntdInput
+              name="bloodGroup"
               control={control}
-              placeholder="Select Account Type"
-              options={[
-                { label: "Savings", value: "savings" },
-                { label: "Current", value: "current" },
-                { label: "Salary", value: "salary" },
-              ]}
-              selectClassName="mt-2! "
+              placeholder="Enter Branch Name"
+              rules={{ required: "Blood group is required" }}
+              inputClassName="mt-2! rounded-[14px]"
             />
           </div>
         </div>
@@ -157,10 +89,9 @@ const BankDetails = ({ setCurrentStep, steps }) => {
           </button>
 
           <button
-
-            type="button"
-
-            onClick={handleNext}
+            onClick={() =>
+              setCurrentStep(prev => Math.min(prev + 1, steps.length - 1))
+            }
             className="px-6 py-2 bg-[#1E899F] text-white rounded-xl flex items-center ml-4 cursor-pointer"
           >
             Next Step <ChevronRight size={18} />

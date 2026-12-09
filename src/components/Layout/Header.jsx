@@ -11,7 +11,8 @@ import {
   removeCookie,
 } from "../../utility/Utils";
 import headerLogo from "../../assets/images/header-logo.svg";
-import TutelarLogo from "../../assets/Login/Logo.svg";
+import TutelarLogo from "../../assets/images/TutelarLogo.png";
+import Logo from "../../assets/Login/Logo.svg";
 import { IdleTimerProvider } from "react-idle-timer";
 
 // User Dropdown Menu
@@ -155,30 +156,30 @@ const Header = ({ onSidebarToggle }) => {
         pauseOnHover
         draggable
       />
-      <header className="h-18 bg-white border-b border-[#EDEDED] flex items-center justify-between px-4 md:px-32">
+      <header className="h-18   bg-white flex items-center justify-between px-27">
         <IdleTimerProvider
           timeout={TIMEOUT_DELAY * num1800}
           onIdle={onIdle}
         ></IdleTimerProvider>
         <div className="flex items-center space-x-4">
-          <img src={TutelarLogo} alt="viyani" className="h-10 w-auto" />
+          <img src={Logo} alt="viyani" className="w-30" />
         </div>
 
         <div className="flex items-center space-x-3 ">
-          <div className="h-6 w-px bg-[#D1D5DC] mx-4 mr-6"></div>
+          <div className="h-6 w-px bg-[#2a3f644d] mx-4 mr-6"></div>
 
           <div className="w-8 h-8 bg-linear-to-r from-[#3FC4DC] to-[#47C0B5] rounded-full flex items-center justify-center text-white text-sm font-medium mr-2">
             JD
           </div>
           <div className="text-left">
-            <div className="text-sm font-medium text-[#101828]">John Doe</div>
+            <div className="text-sm font-medium text-[#010101]">John Doe</div>
 
-            <div className="text-xs text-gray-500 capitalize">
+            <div className="text-xs text-[#010101B2] capitalize">
               johndoe13@gmail.com
             </div>
           </div>
           <div onClick={() => handleLogout()} className="cursor-pointer">
-            <LogOut className="text-[#6B7280] ml-2" size={18} />
+            <LogOut className="text-[#010101B2] ml-2" size={18} />
           </div>
         </div>
       </header>

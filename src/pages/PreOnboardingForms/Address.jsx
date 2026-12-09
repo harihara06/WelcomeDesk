@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useFormContext } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import UserIcon from "../../assets/Layouts/User.svg";
 import AddressIcon from "../../assets/images/Address.svg";
 import AntdInput from "../../components/Forms/AntdInput";
@@ -8,7 +8,7 @@ import { ChevronRight, ChevronLeft } from "lucide-react";
 import { Checkbox } from "antd";
 
 const Address = ({ setCurrentStep, steps }) => {
-  const { control, handleSubmit, watch, setValue, trigger } = useFormContext();
+  const { control, handleSubmit, watch, setValue } = useForm();
 
   const [sameAsPermanent, setSameAsPermanent] = useState(false);
 
@@ -16,16 +16,6 @@ const Address = ({ setCurrentStep, steps }) => {
 
   const onSubmit = data => {
     console.log("Form Data:", data);
-  };
-
-  const handleNext = async () => {
-    const required = ["addressLine1", "state", "city", "pincode"];
-    const names = ["permanent", "temporary"].flatMap(group =>
-      required.map(key => `${group}.${key}`)
-    );
-    if (await trigger(names, { shouldFocus: true })) {
-      setCurrentStep(prev => Math.min(prev + 1, steps.length - 1));
-    }
   };
 
   // 🔥 Live sync when checkbox is checked
@@ -43,16 +33,16 @@ const Address = ({ setCurrentStep, steps }) => {
       setValue("temporary", {
         addressLine1: "",
         addressLine2: "",
-        country: null,
-        state: null,
-        city: null,
-        pincode: null,
+        country: "",
+        state: "",
+        city: "",
+        pincode: "",
       });
     }
   };
 
   return (
-    <div className="anim-fade-up w-[92%] md:w-[85%] lg:w-[70%] m-auto bg-white rounded-2xl border  border-gray-200  p-4 sm:p-7  mt-8!">
+    <div className="w-[70%] m-auto bg-white rounded-2xl border  border-gray-200  p-7  mt-63!">
       <div className="flex ">
         <img src={AddressIcon} className="w-[2.6rem]" />
         <div className="ml-3">
@@ -67,53 +57,55 @@ const Address = ({ setCurrentStep, steps }) => {
         {/* Permanent Address */}
         <div className="font-semibold text-[16px] mb-3">Permanent Address</div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4 mb-12!">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-4 mb-12!">
           <AntdInput
             name="permanent.addressLine1"
             control={control}
             isMandatory
             label={"Address Line 1"}
-            placeholder="Ex: 12, North Street"
+            placeholder="Enter address line 1"
             inputClassName="mt-2! rounded-[14px]"
           />
 
           <AntdInput
             name="permanent.addressLine2"
             control={control}
+            isMandatory
             label={"Address Line 2"}
-            placeholder="Ex: T. Nagar"
+            placeholder="Enter address line 2"
             inputClassName="mt-2! rounded-[14px]"
           />
 
           <AntdSelect
             name="permanent.country"
             control={control}
-            placeholder="Select Country"
+            placeholder="Select country"
+            isMandatory
             label={"Country"}
             options={[
               { label: "India", value: "india" },
               { label: "USA", value: "usa" },
             ]}
-            selectClassName="mt-2! rounded-[14px]"
+            selectClassName="mt-2! rounded-[14px] mb-4!"
           />
 
           <AntdSelect
             name="permanent.state"
             control={control}
-            placeholder="Select State"
+            placeholder="Select state"
             isMandatory
             label={"State"}
             options={[
               { label: "Tamil Nadu", value: "tn" },
               { label: "Delhi", value: "delhi" },
             ]}
-            selectClassName="mt-2! rounded-[14px]"
+            selectClassName="mt-2! rounded-[14px] mb-4!"
           />
 
           <AntdSelect
             name="permanent.city"
             control={control}
-            placeholder="Select City"
+            placeholder="Select city"
             isMandatory
             label={"City"}
             options={[
@@ -126,7 +118,7 @@ const Address = ({ setCurrentStep, steps }) => {
           <AntdSelect
             name="permanent.pincode"
             control={control}
-            placeholder="Select Pincode"
+            placeholder="Select pincode"
             isMandatory
             label={"Pincode"}
             options={[
@@ -154,13 +146,13 @@ const Address = ({ setCurrentStep, steps }) => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4 mb-12!">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-4 mb-12!">
           <AntdInput
             name="temporary.addressLine1"
             control={control}
             isMandatory
             label={"Address Line 1"}
-            placeholder="Ex: 12, South Street"
+            placeholder="Enter address line 1"
             inputClassName="mt-2! rounded-[14px]"
             disabled={sameAsPermanent}
           />
@@ -168,8 +160,9 @@ const Address = ({ setCurrentStep, steps }) => {
           <AntdInput
             name="temporary.addressLine2"
             control={control}
+            isMandatory
             label={"Address Line 2"}
-            placeholder="Ex: T. Nagar"
+            placeholder="Enter address line 2"
             inputClassName="mt-2! rounded-[14px]"
             disabled={sameAsPermanent}
           />
@@ -177,27 +170,28 @@ const Address = ({ setCurrentStep, steps }) => {
           <AntdSelect
             name="temporary.country"
             control={control}
-            placeholder="Select Country"
+            placeholder="Select country"
+            isMandatory
             label={"Country"}
             options={[
               { label: "India", value: "india" },
               { label: "USA", value: "usa" },
             ]}
-            selectClassName="mt-2! rounded-[14px]"
+            selectClassName="mt-2! rounded-[14px] mb-4!"
             disabled={sameAsPermanent}
           />
 
           <AntdSelect
             name="temporary.state"
             control={control}
-            placeholder="Select State"
+            placeholder="Select state"
             isMandatory
             label={"State"}
             options={[
               { label: "Tamil Nadu", value: "tn" },
               { label: "Delhi", value: "delhi" },
             ]}
-            selectClassName="mt-2! rounded-[14px]"
+            selectClassName="mt-2! rounded-[14px] mb-4!"
             disabled={sameAsPermanent}
           />
 
@@ -218,7 +212,7 @@ const Address = ({ setCurrentStep, steps }) => {
           <AntdSelect
             name="temporary.pincode"
             control={control}
-            placeholder="Select Pincode"
+            placeholder="Select pincode"
             isMandatory
             label={"Pincode"}
             options={[
@@ -240,8 +234,9 @@ const Address = ({ setCurrentStep, steps }) => {
           </button>
 
           <button
-            type="button"
-            onClick={handleNext}
+            onClick={() =>
+              setCurrentStep(prev => Math.min(prev + 1, steps.length - 1))
+            }
             className="px-6 py-2 bg-[#1E899F] text-white rounded-xl flex items-center ml-4 cursor-pointer"
           >
             Next Step <ChevronRight size={18} />
