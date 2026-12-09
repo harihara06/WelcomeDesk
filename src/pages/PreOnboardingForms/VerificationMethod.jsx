@@ -3,7 +3,7 @@ import { useFormContext } from "react-hook-form";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { Checkbox } from "antd";
 import { HANDY_DOCUMENTS, fetchDigiLockerData } from "../../utility/digilocker";
-import { showError } from "../../components/UI/toastutils";
+import { showError } from "../../components/UI/toastUtils";
 
 const VerificationMethod = ({ setCurrentStep, steps }) => {
   const { watch, setValue } = useFormContext();
